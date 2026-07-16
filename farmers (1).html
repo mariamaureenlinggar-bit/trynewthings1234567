@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Furrow &amp; Field — A Farmers' Almanac</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Serif+4:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --soil: #241b14;
+    --soil-2: #2f241a;
+    --chalk: #ece3d2;
+    --wheat: #d1a13c;
+    --moss: #6f7d4f;
+    --clay: #a85a34;
+    --sky: #8b97946f;
+    --line: rgba(236,227,210,0.16);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--soil);
+    color:var(--chalk);
+    font-family:'Source Serif 4', serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3, .display{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  .mono{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+
+  a{ color:inherit; }
+
+  .wrap{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(36,27,20,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:18px; padding-bottom:18px;
+  }
+  .brand{
+    font-family:'Fraunces', serif;
+    font-size:1.25rem;
+    font-weight:700;
+  }
+  .brand span{ color:var(--wheat); }
+  .navlinks{ display:flex; gap:28px; font-size:0.78rem; }
+  .navlinks a{ text-decoration:none; opacity:0.75; transition:opacity 0.2s; }
+  .navlinks a:hover{ opacity:1; }
+  .navlinks a:focus-visible, a:focus-visible{ outline:2px solid var(--wheat); outline-offset:3px; }
+
+  /* HERO */
+  header.hero{
+    padding:110px 0 90px;
+    position:relative;
+    overflow:hidden;
+  }
+  .eyebrow{
+    color:var(--wheat);
+    font-size:0.75rem;
+    margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:26px; height:1px;
+    background:var(--wheat);
+  }
+  h1.headline{
+    font-size:clamp(2.6rem, 6vw, 4.6rem);
+    line-height:1.02;
+    max-width:14ch;
+    font-optical-sizing:auto;
+  }
+  h1.headline em{
+    font-style:italic;
+    color:var(--wheat);
+  }
+  .subdek{
+    max-width:46ch;
+    margin-top:28px;
+    font-size:1.1rem;
+    color:rgba(236,227,210,0.8);
+  }
+  .hero-actions{
+    margin-top:40px;
+    display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-block;
+    padding:14px 26px;
+    border-radius:2px;
+    font-size:0.82rem;
+    text-decoration:none;
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.03em;
+    transition:transform 0.15s ease, background 0.2s ease;
+  }
+  .btn-primary{ background:var(--wheat); color:var(--soil); font-weight:500; }
+  .btn-primary:hover{ transform:translateY(-2px); }
+  .btn-ghost{ border:1px solid var(--line); color:var(--chalk); }
+  .btn-ghost:hover{ border-color:var(--wheat); }
+
+  /* SIGNATURE: growing season timeline */
+  .season-timeline{
+    margin-top:80px;
+    padding-top:50px;
+    border-top:1px solid var(--line);
+  }
+  .season-label-row{
+    display:flex; justify-content:space-between;
+    font-size:0.72rem;
+    color:rgba(236,227,210,0.55);
+    margin-bottom:14px;
+  }
+  svg.timeline-svg{ width:100%; height:auto; display:block; }
+
+  /* SECTIONS */
+  section{ padding:100px 0; border-top:1px solid var(--line); }
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:56px; gap:24px; flex-wrap:wrap;
+  }
+  .section-head h2{ font-size:clamp(1.8rem, 3.4vw, 2.6rem); max-width:16ch; }
+  .section-num{
+    font-size:0.75rem; color:var(--wheat);
+  }
+  .section-tag{ font-size:0.9rem; color:rgba(236,227,210,0.6); max-width:34ch; }
+
+  /* PRACTICES GRID */
+  .practices{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .practice{
+    background:var(--soil);
+    padding:34px 30px;
+  }
+  .practice .mark{
+    width:34px; height:34px;
+    margin-bottom:22px;
+  }
+  .practice h3{ font-size:1.15rem; margin-bottom:12px; font-weight:500; }
+  .practice p{ font-size:0.92rem; color:rgba(236,227,210,0.68); }
+
+  /* CROP LEDGER */
+  .ledger{ width:100%; border-collapse:collapse; font-size:0.92rem; }
+  .ledger thead th{
+    text-align:left;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    color:rgba(236,227,210,0.5);
+    font-weight:500;
+    padding:0 16px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .ledger tbody td{
+    padding:20px 16px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  .ledger tbody tr:hover{ background:var(--soil-2); }
+  .ledger .crop-name{ font-family:'Fraunces', serif; font-size:1.05rem; font-weight:500; }
+  .ledger .crop-latin{ display:block; font-size:0.78rem; color:rgba(236,227,210,0.45); font-style:italic; margin-top:2px;}
+  .tagchip{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.65rem;
+    padding:4px 9px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    color:var(--moss);
+    border-color:rgba(111,125,79,0.5);
+  }
+
+  /* VOICES */
+  .voices{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:44px;
+  }
+  .voice{
+    padding:32px 0;
+    border-top:1px solid var(--line);
+  }
+  .voice p.quote{
+    font-family:'Fraunces', serif;
+    font-size:1.3rem;
+    font-weight:400;
+    font-style:italic;
+    line-height:1.4;
+    color:var(--chalk);
+  }
+  .voice .attr{
+    margin-top:18px;
+    font-size:0.8rem;
+    color:rgba(236,227,210,0.55);
+  }
+  .voice .attr strong{ color:var(--wheat); font-weight:500; font-style:normal; }
+
+  /* JOIN / CTA */
+  .cta-block{
+    text-align:center;
+    padding:110px 0;
+  }
+  .cta-block h2{
+    font-size:clamp(2rem, 4.4vw, 3.2rem);
+    max-width:18ch;
+    margin:0 auto 30px;
+  }
+  .cta-block p{ max-width:44ch; margin:0 auto; color:rgba(236,227,210,0.7); }
+  .cta-block .hero-actions{ justify-content:center; margin-top:36px; }
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:40px 0;
+    font-size:0.75rem;
+    color:rgba(236,227,210,0.45);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+
+  @media (max-width: 760px){
+    .navlinks{ display:none; }
+    .practices{ grid-template-columns:1fr; }
+    .voices{ grid-template-columns:1fr; }
+    .section-head{ flex-direction:column; align-items:flex-start; }
+    .ledger{ font-size:0.82rem; }
+    .ledger thead th:nth-child(3), .ledger tbody td:nth-child(3){ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">Furrow <span>&amp;</span> Field</div>
+    <div class="navlinks">
+      <a href="#season">The Season</a>
+      <a href="#practices">Practices</a>
+      <a href="#crops">Crops</a>
+      <a href="#voices">Voices</a>
+      <a href="#join">Join</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow mono">A cooperative almanac</div>
+    <h1 class="headline">Farming runs on <em>seasons</em>, not schedules.</h1>
+    <p class="subdek">Furrow &amp; Field is a working record of the small farms that grow our region's food — what gets planted, when it's harvested, and who's out in the field before sunrise to make it happen.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#crops">See what's in season</a>
+      <a class="btn btn-ghost" href="#join">Sell alongside us</a>
+    </div>
+
+    <div class="season-timeline" id="season">
+      <div class="season-label-row mono">
+        <span>Mar — sow</span>
+        <span>Jun — tend</span>
+        <span>Sep — harvest</span>
+        <span>Dec — rest</span>
+      </div>
+      <svg class="timeline-svg" viewBox="0 0 1000 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of the growing season, from a seed in March to a resting field in December, shown as a rising and falling line with plant stages along the way.">
+        <line x1="0" y1="110" x2="1000" y2="110" stroke="var(--line)" stroke-width="1"/>
+        <path d="M0,108 C150,108 180,20 330,20 C480,20 500,95 650,95 C800,95 830,108 1000,108"
+              fill="none" stroke="var(--moss)" stroke-width="1.5" opacity="0.85"/>
+        <!-- seed -->
+        <circle cx="20" cy="108" r="4" fill="var(--chalk)" opacity="0.6"/>
+        <!-- sprout -->
+        <g transform="translate(190,55)" stroke="var(--moss)" stroke-width="2" fill="none" stroke-linecap="round">
+          <path d="M0,55 L0,20"/>
+          <path d="M0,30 C-10,25 -14,14 -10,6 C-2,10 2,20 0,30 Z" fill="var(--moss)" stroke="none" opacity="0.8"/>
+          <path d="M0,24 C10,19 14,8 10,0 C2,4 -2,14 0,24 Z" fill="var(--moss)" stroke="none" opacity="0.6"/>
+        </g>
+        <!-- full plant -->
+        <g transform="translate(330,20)" stroke="var(--wheat)" stroke-width="2" fill="none" stroke-linecap="round">
+          <path d="M0,90 L0,10"/>
+          <path d="M0,55 C-18,48 -22,28 -14,14 C-2,20 3,40 0,55 Z" fill="var(--wheat)" stroke="none" opacity="0.85"/>
+          <path d="M0,45 C18,38 22,18 14,4 C2,10 -3,30 0,45 Z" fill="var(--wheat)" stroke="none" opacity="0.65"/>
+          <circle cx="0" cy="6" r="6" fill="var(--wheat)" stroke="none"/>
+        </g>
+        <!-- harvest bundle -->
+        <g transform="translate(650,60)" stroke="var(--clay)" stroke-width="2" fill="none" stroke-linecap="round">
+          <path d="M-14,35 L0,0 L14,35"/>
+          <path d="M-8,35 L0,10 L8,35"/>
+          <ellipse cx="0" cy="35" rx="20" ry="4" fill="var(--clay)" opacity="0.4" stroke="none"/>
+        </g>
+        <!-- resting field -->
+        <g transform="translate(960,108)" stroke="var(--sky)" stroke-width="1.5" opacity="0.7">
+          <line x1="-30" y1="0" x2="30" y2="0"/>
+          <line x1="-20" y1="-6" x2="-20" y2="0"/>
+          <line x1="0" y1="-4" x2="0" y2="0"/>
+          <line x1="20" y1="-7" x2="20" y2="0"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section id="practices">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-num mono">01 — How we work</div>
+        <h2>Three commitments every member farm keeps.</h2>
+      </div>
+      <p class="section-tag">Not a certification, not a logo. Just the ground rules the cooperative was built on in 1991, still followed today.</p>
+    </div>
+
+    <div class="practices">
+      <div class="practice">
+        <svg class="mark" viewBox="0 0 34 34" fill="none" stroke="var(--wheat)" stroke-width="1.5"><circle cx="17" cy="17" r="13"/><path d="M17 6 L17 17 L24 21"/></svg>
+        <h3>No field left bare</h3>
+        <p>Between harvests, every plot gets a cover crop. Bare soil erodes, compacts, and starves the microbes that'll feed next season's planting.</p>
+      </div>
+      <div class="practice">
+        <svg class="mark" viewBox="0 0 34 34" fill="none" stroke="var(--moss)" stroke-width="1.5"><path d="M6 26 C6 14 14 6 26 6"/><path d="M26 6 L20 6 M26 6 L26 12"/><path d="M6 26 L6 20 M6 26 L12 26"/></svg>
+        <h3>Water stays on the farm</h3>
+        <p>Contour planting and swales keep rain where it falls instead of running it into the ditch, so wells stay full through August.</p>
+      </div>
+      <div class="practice">
+        <svg class="mark" viewBox="0 0 34 34" fill="none" stroke="var(--clay)" stroke-width="1.5"><rect x="7" y="7" width="20" height="20" rx="2"/><path d="M7 17 L27 17 M17 7 L17 27"/></svg>
+        <h3>Prices posted, not haggled</h3>
+        <p>Every farm sets its price at the start of the season and holds it. Buyers know what they're paying, and it doesn't change based on who's asking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="crops">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-num mono">02 — The ledger</div>
+        <h2>What's growing right now.</h2>
+      </div>
+      <p class="section-tag">Updated weekly by the farms themselves. This week's entries, as recorded.</p>
+    </div>
+
+    <table class="ledger">
+      <thead>
+        <tr>
+          <th>Crop</th>
+          <th>Farm</th>
+          <th>Stage</th>
+          <th>Ready by</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="crop-name">Heirloom tomato</span><span class="crop-latin">Solanum lycopersicum</span></td>
+          <td>Redbud Hollow</td>
+          <td><span class="tagchip">Flowering</span></td>
+          <td class="mono">Late Aug</td>
+        </tr>
+        <tr>
+          <td><span class="crop-name">Sweet corn</span><span class="crop-latin">Zea mays</span></td>
+          <td>Tall Grass Acres</td>
+          <td><span class="tagchip">Tasseling</span></td>
+          <td class="mono">Early Sep</td>
+        </tr>
+        <tr>
+          <td><span class="crop-name">Winter squash</span><span class="crop-latin">Cucurbita moschata</span></td>
+          <td>Stonefence Farm</td>
+          <td><span class="tagchip">Vining</span></td>
+          <td class="mono">Oct</td>
+        </tr>
+        <tr>
+          <td><span class="crop-name">Dry beans</span><span class="crop-latin">Phaseolus vulgaris</span></td>
+          <td>Redbud Hollow</td>
+          <td><span class="tagchip">Podding</span></td>
+          <td class="mono">Sep</td>
+        </tr>
+        <tr>
+          <td><span class="crop-name">Garlic</span><span class="crop-latin">Allium sativum</span></td>
+          <td>Low Meadow Co-op</td>
+          <td><span class="tagchip">Curing</span></td>
+          <td class="mono">Ready now</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="voices">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-num mono">03 — Voices from the field</div>
+        <h2>What the farmers say, in their own words.</h2>
+      </div>
+    </div>
+
+    <div class="voices">
+      <div class="voice">
+        <p class="quote">"People think the hard part is the planting. It's not — it's the third week of a drought when you're deciding which rows get the water you've got left."</p>
+        <div class="attr"><strong>M. Alvarez</strong> — Stonefence Farm, growing squash and beans since 2009</div>
+      </div>
+      <div class="voice">
+        <p class="quote">"I sell at the same stall my grandmother did. The customers change, the corn doesn't."</p>
+        <div class="attr"><strong>J. Okafor</strong> — Tall Grass Acres, third-generation corn grower</div>
+      </div>
+      <div class="voice">
+        <p class="quote">"Cover cropping felt like wasted acreage the first year. By year three the soil held water like a sponge instead of a brick."</p>
+        <div class="attr"><strong>R. Petrova</strong> — Low Meadow Co-op, garlic and alliums</div>
+      </div>
+      <div class="voice">
+        <p class="quote">"The posted-price rule is the reason I stayed. I know what I'm getting in March, before I've put a single seed in the ground."</p>
+        <div class="attr"><strong>D. Whitfield</strong> — Redbud Hollow, tomatoes and dry beans</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-block" id="join">
+  <div class="wrap">
+    <div class="section-num mono" style="margin-bottom:18px;">04 — Get involved</div>
+    <h2>Buy direct, or bring your own field into the ledger.</h2>
+    <p>Whether you're looking for a weekly share or you're a grower ready to post your own prices, the cooperative keeps its doors — and its books — open.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#">Find a weekly share</a>
+      <a class="btn btn-ghost" href="#">Apply as a member farm</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+    <span>Furrow &amp; Field Cooperative — est. 1991</span>
+    <span>A fictional almanac, built as a design sample</span>
+  </div>
+</footer>
+
+</body>
+</html>
